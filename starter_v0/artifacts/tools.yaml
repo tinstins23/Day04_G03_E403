@@ -135,6 +135,6 @@ tools:
     parameters:
       type: object
       properties:
-        text: {type: string, default: "", description: "Nội dung"}
-        max_length: {type: integer, default: 200, description: "Độ dài tối đa"}
-      required: [query]
+        text: {type: string, default: "", description: "Nội dung cần tóm tắt"}
+        style: {type: string, enum: [brief, bullets, full], default: "brief", description: "Kiểu tóm tắt: brief (cắt ngắn), bullets (gạch đầu dòng), full (giữ nguyên)"}
+      required: [text]

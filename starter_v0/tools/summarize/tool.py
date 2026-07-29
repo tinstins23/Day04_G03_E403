@@ -1,20 +1,22 @@
+from __future__ import annotations
+
 from typing import Any
 
-def summarize(text: str, style: str = "brief") -> dict[str, Any]:
-    if not text.strip():
-        return {
-            "tool": "summarize",
-            "error": "empty text"
-        }
+from tools._shared import err
 
-    if style == "brief":
-        summary = text[:300]
-    elif style == "bullets":
-        summary = "- " + text[:300]
-    else:
-        summary = text
 
-    return {
-        "tool": "summarize",
-        "summary": summary
-    }
+def summarize(text: str = "", style: str = "brief") -> dict[str, Any]:
+    try:
+        if not text.strip():
+            raise ValueError("text is required and cannot be empty")
+
+        if style == "brief":
+            summary = text[:300]
+        elif style == "bullets":
+            summary = "- " + text[:300]
+        else:
+            summary = text
+
+        return {"tool": "summarize", "style": style, "summary": summary}
+    except Exception as exc:
+        return err("summarize", exc)
