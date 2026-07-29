@@ -116,3 +116,25 @@ tools:
         max_pages: {type: integer, default: 5, description: "Số trang"}
         max_chars: {type: integer, default: 8000, description: "Số ký tự"}
       required: [arxiv_url]
+  - name: summarize
+    description: "
+      Tóm tắt văn bản đã có.
+      Dùng khi:
+      - Người dùng yêu cầu tóm tắt văn bản.
+      - Tóm tắt kết quả từ fetch, lookup, paper_text hoặc timeline.
+
+      Không dùng khi:
+      - Người dùng muốn tìm kiếm thông tin mới.
+      - Người dùng cung cấp URL cần đọc.
+      - Người dùng muốn gửi hoặc đăng nội dung.
+
+      Quy ước:
+      - style mặc định là brief.
+      - Nếu không truyền style thì dùng brief.
+      - Tool này không có side effect."
+    parameters:
+      type: object
+      properties:
+        text: {type: string, default: "", description: "Nội dung"}
+        max_length: {type: integer, default: 200, description: "Độ dài tối đa"}
+      required: [query]
