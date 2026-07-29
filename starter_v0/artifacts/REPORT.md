@@ -133,7 +133,7 @@ Từ `transcripts/v3_gemini_20260729T162040346557.transcript.json` (provider Gem
 
 ## B6. Reflection
 
-- **Fixes thuộc `system_prompt.md`:** các rule về hành vi tổng quát — scope/refuse ngoài phạm vi, bắt buộc `clarify` khi thiếu thông tin, xác nhận trước hành động nhạy cảm (`send`). Đây là nơi sửa v1, đưa case_accuracy từ 0.65 → 0.85.
-- **Fixes thuộc `tools.yaml`:** các rule về convention tham số cụ thể của từng tool — ép `response_type` required, làm rõ cách trích xuất `query`/`topic`/`style`. Đây là nơi sửa v2, đưa case_accuracy từ 0.85 → 0.95.
+- **Fixes thuộc `tools.yaml`:** các rule về convention tham số cụ thể của từng tool — ép `response_type` required, làm rõ cách trích xuất `query`/`topic`. Đây là vòng v1, đưa case_accuracy từ 0.7 → 0.8 (fix R13).
+- **Fixes thuộc `system_prompt.md`:** các rule về hành vi tổng quát — scope/refuse ngoài phạm vi, bắt buộc `clarify` khi thiếu thông tin, ưu tiên xác nhận (`yes_no`) trước hành động nhạy cảm (`send`) ngay cả khi nội dung cũng thiếu. Đây là vòng v2, đưa case_accuracy từ 0.8 → 1.0 (fix R08/R10/R11/R12/R14). v3 giữ nguyên 1.0 sau khi thêm tool `summarize` — chứng minh tool mới không gây regression.
 - **Failure cần review thủ công thay vì chấm tự động:** case Turn 2 trong live chat — `timeline` routing PASS nhưng tool thực thi lỗi kết nối API thật; log `tool_results` có `error` phải tự đọc, không thể dựa vào routing PASS.
-- **Cải thiện tiếp theo:** (1) sửa `system_prompt.md` để ưu tiên xác nhận (`yes_no`) ngay cả khi nội dung cũng thiếu, fix R12 dứt điểm cho một v3 thật; (2) chạy `--suite group` trên máy có mạng thật để có bằng chứng B3; (3) bổ sung transcript live chat đủ 3 kịch bản theo yêu cầu; (4) thêm case eval riêng cho tool `summarize` vì hiện chưa có case nào gọi tool này trong bộ eval.
+- **Cải thiện tiếp theo:** (1) chạy `--suite group` trên máy có mạng thật để có bằng chứng B3 (10 case nhóm chưa có kết quả thật); (2) bổ sung transcript live chat đủ 3 kịch bản theo yêu cầu (hiện chỉ có 2 turn, và turn 1 cho thấy scope-refusal chưa nhất quán ở phrasing trivia); (3) thêm case eval riêng cho tool `summarize` vì hiện chưa có case nào gọi tool này trong bộ eval base/group.
