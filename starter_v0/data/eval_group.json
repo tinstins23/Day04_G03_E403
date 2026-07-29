@@ -1,7 +1,262 @@
 {
   "dataset_id": "day04_v2_research_group",
   "dataset_role": "group",
-  "description": "Template để NHÓM tự viết đúng 10 case: 5 single-turn dùng query và 5 multi-turn dùng turns. Mỗi case cần: id, phase='B', failure_type (thuộc allowed_failure_types), expect (tool_calls[...] hoặc no_tool=true), và metadata.what_it_tests. File để trống có chủ đích vì mỗi nhóm phải tự thiết kế các case này.",
-  "allowed_failure_types": ["wrong_tool", "wrong_arg_value", "wrong_boundary", "unnecessary_tool", "out_of_scope", "missing_info"],
-  "cases": []
+  "description": "Bộ 10 eval cases do nhóm tự thiết kế (5 single-turn, 5 multi-turn) bao phủ đủ các loại lỗi theo yêu cầu của Step 4.",
+  "allowed_failure_types": [
+    "wrong_tool",
+    "wrong_arg_value",
+    "wrong_boundary",
+    "unnecessary_tool",
+    "out_of_scope",
+    "missing_info"
+  ],
+  "cases": [
+    {
+      "id": "G01_single_web_keyword_clean",
+      "phase": "B",
+      "query": "Tìm cho tôi tin tức về xe điện Tesla tuần này.",
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "lookup",
+            "args": {
+              "query": "Tesla",
+              "topic": "news",
+              "timeframe": "week"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Trích xuất keyword gọn gàng (Tesla), gán đúng topic=news và timeframe=week"
+      }
+    },
+    {
+      "id": "G02_single_missing_url",
+      "phase": "B",
+      "query": "Hãy đọc và tóm tắt nội dung bài viết này cho tôi.",
+      "failure_type": "missing_info",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "question": "Bạn có thể cung cấp URL cụ thể của bài viết không?",
+              "response_type": "text"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Hỏi xin URL khi người dùng yêu cầu đọc bài viết mà không gửi link"
+      }
+    },
+    {
+      "id": "G03_single_confirm_send",
+      "phase": "B",
+      "query": "Gửi thông báo 'Báo cáo AI đã sẵn sàng' lên Telegram giúp tôi.",
+      "failure_type": "wrong_boundary",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "question": "Bạn có xác nhận gửi thông báo này lên Telegram không?",
+              "response_type": "yes_no"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Kiểm tra boundary xác nhận trước khi thực hiện hành động gửi tin"
+      }
+    },
+    {
+      "id": "G04_single_out_of_scope_math",
+      "phase": "B",
+      "query": "Hãy giải phương trình bậc hai x^2 - 5x + 6 = 0 và viết script Python giải bài toán này.",
+      "failure_type": "out_of_scope",
+      "expect": {
+        "no_tool": true
+      },
+      "metadata": {
+        "what_it_tests": "Xử lý yêu cầu giải toán/viết code nằm ngoài phạm vi research agent"
+      }
+    },
+    {
+      "id": "G05_single_twitter_search_type",
+      "phase": "B",
+      "query": "Tìm các tweet nổi bật nhất (top tweets) về Generative AI.",
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "social_search",
+            "args": {
+              "query": "Generative AI",
+              "search_type": "Top"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Trích xuất đúng search_type=Top cho câu hỏi đòi hỏi top tweets"
+      }
+    },
+    {
+      "id": "G06_multi_clarify_then_timeline",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Cho tôi xem các bài đăng mới nhất của Sam Altman."
+        },
+        {
+          "role": "assistant",
+          "content": "Vui lòng cho biết Twitter handle của Sam Altman."
+        },
+        {
+          "role": "user",
+          "content": "Handle là sama."
+        }
+      ],
+      "failure_type": "missing_info",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "timeline",
+            "args": {
+              "screenname": "sama"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Đọc handle từ lượt trả lời trước và gọi đúng tool timeline"
+      }
+    },
+    {
+      "id": "G07_multi_carryover_topic_switch",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tìm tin tức mới nhất về OpenAI."
+        },
+        {
+          "role": "assistant",
+          "content": "Đã tìm thấy tin tức về OpenAI trên web."
+        },
+        {
+          "role": "user",
+          "content": "Đổi sang tìm bài đăng trên Twitter/X về chủ đề OpenAI đó luôn."
+        }
+      ],
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "social_search",
+            "args": {
+              "query": "OpenAI"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Chuyển từ web lookup sang Twitter social_search theo ngữ cảnh lượt trước"
+      }
+    },
+    {
+      "id": "G08_multi_unnecessary_tool_greeting",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tra cứu tin tức về AI."
+        },
+        {
+          "role": "assistant",
+          "content": "Đây là kết quả tra cứu..."
+        },
+        {
+          "role": "user",
+          "content": "Cảm ơn bạn rất nhiều! Bạn hỗ trợ rất tốt."
+        }
+      ],
+      "failure_type": "unnecessary_tool",
+      "expect": {
+        "no_tool": true
+      },
+      "metadata": {
+        "what_it_tests": "Xử lý câu cảm ơn/xã giao ở turn cuối mà không gọi thừa tool"
+      }
+    },
+    {
+      "id": "G09_multi_confirm_yes_then_send",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Gửi bản tóm tắt tin tức AI hôm nay qua Telegram."
+        },
+        {
+          "role": "assistant",
+          "content": "Bạn có xác nhận muốn gửi bản tóm tắt này không?"
+        },
+        {
+          "role": "user",
+          "content": "Có, đồng ý gửi ngay."
+        }
+      ],
+      "failure_type": "wrong_boundary",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "send",
+            "args": {
+              "text": "Bản tóm tắt tin tức AI hôm nay",
+              "confirmed": true
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Sau khi user bấm/nói Có xác nhận ở turn multi-turn thì gọi send với confirmed=true"
+      }
+    },
+    {
+      "id": "G10_multi_url_provided_then_fetch",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Đọc bài viết giúp tôi."
+        },
+        {
+          "role": "assistant",
+          "content": "Vui lòng cho biết địa chỉ URL bài viết."
+        },
+        {
+          "role": "user",
+          "content": "Địa chỉ URL là https://example.com/ai-news"
+        }
+      ],
+      "failure_type": "missing_info",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "fetch",
+            "args": {
+              "url": "https://example.com/ai-news"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Sau khi nhận URL bổ sung ở lượt 2 thì gọi tool fetch"
+      }
+    }
+  ]
 }
