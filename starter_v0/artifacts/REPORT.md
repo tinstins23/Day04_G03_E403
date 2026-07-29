@@ -6,8 +6,15 @@
 
 ## Team
 
-- Team: G03-E403
-- Members: Nguyễn Xuân Hùng, quanhm, tin, vietanh, NguyenManhThang
+- Team: G03
+- Members:
+    - Nguyễn Xuân Hùng - 2A202601640
+    - Đồng Phúc Lâm - 2A202601902
+    - Nguyễn Mạnh Thắng - 2A202601944
+    - Hồ Trung Tín  - 2A202601688
+    - Lê Anh Quốc - 2A202601740
+    - Hoàng Minh Quân - 2A202601574
+    - Cáp Việt Anh - 2A202601270
 - Provider/model: OpenRouter (`openai/gpt-4o-mini`, dùng cho toàn bộ `run_eval.py` v0–v3); Gemini (`gemini-3.1-flash-lite`, dùng cho live chat transcript)
 
 ---
@@ -20,9 +27,7 @@ Research agent: tìm bài đăng Twitter/X theo tài khoản hoặc từ khóa, 
 
 **Link dùng thử (truy cập được trong showdown):**
 
-> Dán public URL nếu người khác cần mở từ máy riêng; localhost cũng được nếu demo trực tiếp trên máy trình chiếu.
->
-> URL: _(điền link `trycloudflare.com` sau khi chạy `streamlit run app.py` + `cloudflared tunnel --url http://localhost:8501` — xem TOOL-SETUP.md mục 10B)_
+> http://localhost:8501
 
 ## A2. Tool agent có
 
