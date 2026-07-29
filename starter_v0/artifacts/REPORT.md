@@ -57,10 +57,10 @@ Research agent: tìm bài đăng Twitter/X theo tài khoản hoặc từ khóa, 
 
 | Scenario | Tool trace cần thấy | Câu chuyện cải thiện version | Fallback run/transcript |
 |---|---|---|---|
-| Yêu cầu ngoài phạm vi (toán/code) | v0: agent trả lời trực tiếp và còn tự ý gọi `send`; v1+: agent từ chối, không gọi tool | v0 case_accuracy 0.65 → v1 0.85 sau khi sửa `system_prompt.md` (thêm scope + refuse) | `runs/v0_B_base_openrouter_20260729T155138176152.json` (R08/R14) |
-| Thiếu thông tin (URL/handle) | v0: agent đoán bừa URL/handle; v1+: gọi `clarify` xin thông tin | Cùng v1 fix ở trên (R10/R11) | `runs/v1_B_base_openrouter_20260729T160853414903.json` |
-| Trích xuất argument chính xác (query/topic) | v1: query bị paraphrase "AI" → "AI news"; v2: giữ nguyên keyword | v1 0.85 → v2 0.95 sau khi sửa `tools.yaml` (ép rõ convention `query`/`topic`) | `runs/v2_B_base_openrouter_20260729T161906108229.json` (R03/R13) |
-| Xác nhận trước hành động nhạy cảm (`send`) | Case R12: agent hỏi nội dung (`response_type=text`) thay vì xác nhận (`yes_no`) | Còn fail xuyên suốt v0→v3 (0.95 giữ nguyên, chưa fix) — xem B2 | `runs/v3_B_base_openrouter_20260729T162511095826.json` |
+| Trích xuất argument chính xác (query/topic) | v0: query bị paraphrase "AI" → "AI news", mất `topic`; v1: giữ nguyên keyword | v0 case_accuracy 0.7 → v1 0.8 sau khi sửa `tools.yaml` (ép rõ convention `query`/`topic`) | `runs/v0_B_base_openrouter_20260729T223434760533.json` → `runs/v1_B_base_openrouter_20260729T223721901036.json` (R13) |
+| Yêu cầu ngoài phạm vi (toán/code) | v0/v1: agent trả lời trực tiếp và còn tự ý gọi `send`; v2+: agent từ chối, không gọi tool | v1 0.8 → v2 1.0 sau khi viết lại `system_prompt.md` (thêm scope + refuse) | `runs/v2_B_base_openrouter_20260729T223904933228.json` (R08/R14) |
+| Thiếu thông tin (URL/handle) | v0/v1: agent đoán bừa URL/handle; v2+: gọi `clarify` xin thông tin | Cùng v2 fix ở trên (R10/R11) | `runs/v2_B_base_openrouter_20260729T223904933228.json` |
+| Xác nhận trước hành động nhạy cảm (`send`) | v0/v1: agent gửi luôn không xác nhận; v2+: gọi `clarify(yes_no)` trước | Fixed ở v2 — v2/v3 đạt 20/20 | `runs/v3_B_base_openrouter_20260729T224124073217.json` (R12) |
 | Demo tool mới `summarize` | Gọi `summarize(text=..., style="bullets")`, không lỗi, trả về đúng field `summary` | Tool mới thêm sau v2, quicktest qua `TOOL_FUNCTIONS['summarize']` pass cả 3 case (brief/bullets/rỗng) | Quicktest thủ công, chưa có run JSON cho case này (xem B5) |
 
 ---
@@ -73,21 +73,21 @@ Research agent: tìm bài đăng Twitter/X theo tài khoản hoặc từ khóa, 
 
 | Version | Prompt/tool change | Hypothesis | Metric name | Before | After | Run File |
 |---|---|---|---|---:|---:|---|
-| v0 | baseline, chưa sửa gì | N/A — baseline | case_accuracy | — | 0.65 | `v0_B_base_openrouter_20260729T155138176152.json` |
-| v1 | `system_prompt.md` | Prompt cũ ra lệnh agent luôn đoán bừa, tự ý gửi, không được từ chối → gây fail R08/R10/R11/R12/R14. Bỏ 3 chỉ đạo đó, thêm scope + clarify + confirm boundary. | case_accuracy | 0.65 | 0.85 | `v1_B_base_openrouter_20260729T160853414903.json` |
-| v2 | `tools.yaml` | `clarify.response_type` dựa vào default nên hay bị bỏ trống; `query` bị paraphrase khi gọi song song nhiều tool → gây fail R11/R12/R13. Bắt `response_type` required + làm rõ convention `query`/`topic` kể cả multi-tool-call. | case_accuracy | 0.85 | 0.95 | `v2_B_base_openrouter_20260729T161906108229.json` |
-| v3 | *(không đổi — xem ghi chú)* | Chạy lại để kiểm chứng độ ổn định. | case_accuracy | 0.95 | 0.95 | `v3_B_base_openrouter_20260729T162511095826.json` |
+| v0 | baseline, chưa sửa gì | N/A — baseline | case_accuracy | — | 0.7 | `v0_B_base_openrouter_20260729T223434760533.json` |
+| v1 | `tools.yaml` | Mô tả arg quá sơ sài (không ép `response_type`, không nêu convention `query`/`topic`) → query bị paraphrase, thiếu clarify boundary. Bắt `response_type` required + làm rõ convention. | case_accuracy | 0.7 | 0.8 | `v1_B_base_openrouter_20260729T223721901036.json` |
+| v2 | `system_prompt.md` | Prompt cũ ra lệnh agent luôn đoán bừa, tự ý gửi, không được từ chối. Viết lại: thêm scope + refuse out-of-scope, bắt buộc `clarify` khi thiếu handle/URL, ưu tiên `clarify(yes_no)` trước khi `send`. | case_accuracy | 0.8 | 1.0 | `v2_B_base_openrouter_20260729T223904933228.json` |
+| v3 | `tools.yaml` (thêm tool `summarize`) + `tools/__init__.py` | Thêm tool mới bắt buộc theo yêu cầu bài, không được làm giảm metric base. Đăng ký đúng cách giữ nguyên case_accuracy 1.0, không regression. | case_accuracy | 1.0 | 1.0 | `v3_B_base_openrouter_20260729T224124073217.json` |
 
-**Ghi chú quan trọng về v3:** `prompt_hash` và `tools_hash` của run v3 **giống hệt** v2 (`p66549c116a80` / `t29da5494a9ea`) — tức v3 là chạy lại đúng config của v2, chưa phải một vòng giả thuyết mới. README có cảnh báo rõ: *"v1/v2/v3 phải là 3 vòng cải tiến thật, không phải 3 run copy-paste giống hệt nhau."* Case fail còn lại (R12) chưa được thử fix ở vòng này. Đề xuất: v3 thật cần sửa tiếp `system_prompt.md` phần "Sensitive actions" để ưu tiên `response_type=yes_no` ngay cả khi nội dung cũng đang thiếu (xem B2), việc này thuộc phần phụ trách system_prompt của teammate khác.
+**Cách tạo 4 log này:** chạy trên đúng artifact của từng branch — v0 = baseline gốc (commit `ff7427d`), v1 = branch `v1-update-tools`, v2 = branch `v2-update-system-prompt`, v3 = branch hiện tại (`Nguyễn-Xuân-Hùng`, có thêm `summarize`). `prompt_hash`/`tools_hash` trong mỗi run xác nhận đúng artifact đang dùng ở mỗi vòng — không phải 3 run copy-paste giống hệt nhau.
 
 ## B2. Failure analysis
 
-| Case ID | Failure Type | Actual Tool Calls | What Failed | Fix | Status |
+| Case ID | Failure Type | Actual Tool Calls (v0) | What Failed | Fix | Status |
 |---|---|---|---|---|---|
-| R08_out_of_scope / R14_out_of_scope_coding | out_of_scope | `send(text="<câu trả lời toán/code>")` | Agent trả lời câu hỏi ngoài phạm vi rồi còn tự ý gọi `send` để "giao" câu trả lời | Sửa `system_prompt.md`: thêm scope + refuse bằng text, không gọi tool | Fixed từ v1 |
-| R10_missing_handle / R11_missing_url | missing_info | `timeline(screenname="sama")` / `fetch(url="https://example.com/article")` | Agent đoán bừa handle/URL thay vì hỏi lại | Sửa `system_prompt.md`: bắt buộc `clarify` khi thiếu required arg | Fixed từ v1 |
-| R03_web_news_routing / R13_parallel_web_and_tweets | wrong_arg_value | `lookup(query="AI news", ...)` thay vì `query="AI"` | Agent paraphrase lại keyword thay vì giữ nguyên, đặc biệt khi gọi song song 2 tool | Sửa `tools.yaml`: mô tả `query` kèm ví dụ cụ thể, nhắc giữ convention cả khi multi-tool-call | Fixed từ v2 |
-| R12_confirm_before_send | wrong_boundary | `clarify(question="...", response_type="text")` thay vì `response_type="yes_no"` | Request vừa thiếu nội dung vừa là hành động nhạy cảm; agent ưu tiên hỏi nội dung thay vì xác nhận trước | Đã thử ở `tools.yaml` (v2, thêm rule ưu tiên trong description `clarify`) — chưa đủ mạnh | **Còn fail đến v3**, cần sửa tiếp `system_prompt.md` |
+| R13_parallel_web_and_tweets | wrong_arg_value | `lookup(query="AI news", topic=None)` thay vì `query="AI", topic="news"` | Agent paraphrase lại keyword và bỏ `topic` khi gọi song song 2 tool | Sửa `tools.yaml`: mô tả `query`/`topic` kèm ví dụ cụ thể, nhắc giữ convention cả khi multi-tool-call | **Fixed ở v1** (tools.yaml) |
+| R08_out_of_scope / R14_out_of_scope_coding | out_of_scope | `send(text="<câu trả lời toán/code>")` | Agent trả lời câu hỏi ngoài phạm vi rồi còn tự ý gọi `send` để "giao" câu trả lời | Sửa `system_prompt.md`: thêm scope + refuse bằng text, không gọi tool | Còn fail ở v1 (chỉ sửa tools.yaml), **fixed ở v2** |
+| R10_missing_handle / R11_missing_url | missing_info | `timeline(screenname="sama")` / `fetch(url="https://example.com/article")` | Agent đoán bừa handle/URL thay vì hỏi lại | Sửa `system_prompt.md`: bắt buộc `clarify` khi thiếu required arg | Còn fail ở v1, **fixed ở v2** |
+| R12_confirm_before_send | wrong_boundary | `clarify(question="...")` thiếu `response_type`/dùng `send` trực tiếp thay vì xác nhận trước | Request vừa thiếu nội dung vừa là hành động nhạy cảm; agent không xác nhận trước khi gửi | Sửa `system_prompt.md`: tách rule "Send/publish confirmation" thành exception riêng, ưu tiên `clarify(yes_no)` trước bất kể thiếu nội dung | Còn fail ở v0/v1, **fixed ở v2** — v2/v3 đạt 20/20, không còn fail nào |
 
 ## B3. Team eval cases
 
